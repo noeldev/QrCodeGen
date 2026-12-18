@@ -14,7 +14,6 @@ public sealed record ParsedCliRequest(
 
 public sealed class CliArgumentsParser
 {
-    private const string DefaultOutputDirectory = "output";
     private readonly Dictionary<string, IPayloadOptionParser> _parsersBySwitch;
     private readonly IReadOnlyList<IPayloadOptionParser> _orderedParsers;
     private readonly Dictionary<PayloadFormat, string> _prefixesByFormat;
@@ -60,7 +59,7 @@ public sealed class CliArgumentsParser
             if (_parsersBySwitch.TryGetValue(option, out IPayloadOptionParser? parser))
             {
                 if (payloadData is not null)
-                    throw new ArgumentException($"Payload mode '{option}' cannot be combined with another payload mode.");
+                    throw new ArgumentException($"Payload type '{option}' cannot be combined with another payload type.");
 
                 reader.Skip();
                 payloadData = parser.Parse(reader);
@@ -118,10 +117,7 @@ public sealed class CliArgumentsParser
         OutputFormat resolvedFormat = explicitOutputFormat
                     ?? ResolveFormatFromPath(outputPath)
                     ?? OutputFormat.Svg;
-
-        string resolvedOutputPath = !string.IsNullOrWhiteSpace(outputPath)
-            ? outputPath
-            : BuildDefaultOutputPath(payloadData.Format, resolvedFormat);
+        string resolvedOutputPath = ResolveOutputPath(outputPath, payloadData.Format, resolvedFormat);
 
         var options = new GenerationOptions
         {
@@ -154,7 +150,27 @@ public sealed class CliArgumentsParser
             : null;
     }
 
-    private string BuildDefaultOutputPath(PayloadFormat payloadFormat, OutputFormat outputFormat)
+    private string ResolveOutputPath(string? outputPath, PayloadFormat payloadFormat, OutputFormat outputFormat)
+    {
+        string defaultFileName = BuildDefaultFileName(payloadFormat, outputFormat);
+
+        if (string.IsNullOrWhiteSpace(outputPath))
+            return defaultFileName;
+
+        bool endsWithSeparator =
+            outputPath.EndsWith(Path.DirectorySeparatorChar) ||
+            outputPath.EndsWith(Path.AltDirectorySeparatorChar);
+
+        bool isExistingDirectory = Directory.Exists(outputPath);
+
+        // Treat paths ending with '/' or '\', or pointing to an existing directory without an extension, as a target folder.
+        if (endsWithSeparator || (isExistingDirectory && string.IsNullOrEmpty(Path.GetExtension(outputPath))))
+            return Path.Combine(outputPath, defaultFileName);
+
+        return outputPath;
+    }
+
+    private string BuildDefaultFileName(PayloadFormat payloadFormat, OutputFormat outputFormat)
     {
         if (!_prefixesByFormat.TryGetValue(payloadFormat, out string? prefix) || string.IsNullOrWhiteSpace(prefix))
             throw new ArgumentOutOfRangeException(nameof(payloadFormat), $"No default filename prefix registered for payload format '{payloadFormat}'.");
@@ -162,7 +178,7 @@ public sealed class CliArgumentsParser
         if (!_writersByFormat.TryGetValue(outputFormat, out IOutputWriter? writer))
             throw new ArgumentOutOfRangeException(nameof(outputFormat), $"No output writer registered for format '{outputFormat}'.");
 
-        return Path.Combine(DefaultOutputDirectory, $"{prefix}-qr-code{writer.FileExtension}");
+        return $"{prefix}-qr-code{writer.FileExtension}";
     }
 
     private static Dictionary<string, IPayloadOptionParser> BuildSwitchMap(IEnumerable<IPayloadOptionParser> parsers)
@@ -222,7 +238,7 @@ public sealed class CliArgumentsParser
     {
         Console.WriteLine("Usage: QrCodeGen [<options>] <type> [<params>]");
         Console.WriteLine();
-        Console.WriteLine("Mutually exclusive payload modes (<type> [<params>]):");
+        Console.WriteLine("Mutually exclusive payload types (<type> [<params>]):");
         foreach (var parser in _orderedParsers)
         {
             Console.WriteLine(parser.GetHelpText());

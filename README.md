@@ -11,7 +11,7 @@ A .NET console utility that generates optimized vector SVG QR codes (or PNG expo
 - Optimized SVG output: merges consecutive horizontal dark modules into a single `<path>` element with `shape-rendering="crispEdges"` and integer grid coordinates.
 - Optional PNG export: renders the generated vector SVG to PNG (automatically inferred from `.png` output paths or via `-f png`, with configurable pixel size).
 - Optional vector logo embedding: embeds a source SVG logo directly as a centered `<g>` group, carving out a symmetrical center module area and using high error correction (`ECC.High`) when a logo is present.
-- Mutually exclusive payload modes: select one payload type (`--raw`, `--url`, `--vcard`, or `--wifi`), each handled by a dedicated option parser and payload formatter.
+- Mutually exclusive payload types: select one payload type (`--raw`, `--url`, `--vcard`, or `--wifi`), each handled by a dedicated option parser and payload formatter.
 
 ## Project Structure
 
@@ -41,7 +41,7 @@ Run via `dotnet run --project QrCodeGen\QrCodeGen.csproj -- <arguments>`.
 
 ## CLI Reference
 
-### Mutually Exclusive Payload Modes (choose one)
+### Mutually Exclusive Payload Types (choose one)
 
 - `--raw <value>`: Encodes raw text as-is.
 - `--url <url> [-p key=value]...`: Encodes a URL (such as `https://example.com/`) and appends optional query parameters.
@@ -50,7 +50,7 @@ Run via `dotnet run --project QrCodeGen\QrCodeGen.csproj -- <arguments>`.
 
 ### Output & Rendering Options
 
-- `-o, --output <path>`: Output file path (required; defaults to SVG, or PNG when extension is `.png`).
+- `-o, --output <path>`: Output file path (optional; defaults to `<type>-qr-code.svg` or .png).
 - `-f, --format <svg|png>`: Explicit output format (default: `svg`).
 - `-s, --png-size <int>`: Width and height in pixels when generating PNG (default: `1024`).
 - `-l, --logo <path.svg>`: Optional vector logo SVG file path.
@@ -65,58 +65,35 @@ Run via `dotnet run --project QrCodeGen\QrCodeGen.csproj -- <arguments>`.
 ### 1. Simple URL with embedded SVG logo
 
 ```
-dotnet run --project QrCodeGen\QrCodeGen.csproj -- --url "https://example.com/" --logo "path/to/logo.svg" --output "out/qr-url.svg"
+dotnet run --project QrCodeGen\QrCodeGen.csproj -- --url "https://example.com/" --logo "path/to/logo.svg" --output "qr-url.svg"
 ```
 
 ### 2. URL with query parameters
 
 ```
-dotnet run --project QrCodeGen\QrCodeGen.csproj -- \
-  --url "https://example.com/" \
-  -p "utm_source=print" \
-  -p "campaign=launch" \
-  --output "out/qr-url-params.svg"
+dotnet run --project QrCodeGen\QrCodeGen.csproj -- --url "https://example.com/" -p "utm_source=print" -p "campaign=launch" --output "qr-url-params.svg"
 ```
 
 ### 3. Raw text without logo
 
 ```
-dotnet run --project QrCodeGen\QrCodeGen.csproj -- \
-  --raw "INV-2026-0042" \
-  --output "out/qr-raw.svg"
+dotnet run --project QrCodeGen\QrCodeGen.csproj -- --raw "INV-2026-0042" --output "qr-raw.svg"
 ```
 
 ### 4. vCard contact
 
 ```
-dotnet run --project QrCodeGen\QrCodeGen.csproj -- \
-  --vcard \
-  --name "John Doe" \
-  --org "Example, Inc." \
-  --phone "+1 123 456 7890" \
-  --email "john.doe@example.com" \
-  --url "https://example.com/" \
-  --output "out/qr-vcard.svg"
+dotnet run --project QrCodeGen\QrCodeGen.csproj -- --vcard --name "John Doe" --org "Example, Inc." --phone "+1 123 456 7890" --email "john.doe@example.com" --url "https://example.com/"
 ```
+
 ### 5. Wi-Fi credentials
 
 ```
-dotnet run --project QrCodeGen\QrCodeGen.csproj -- \
-  --wifi \
-  --ssid "GuestNetwork" \
-  --password "MySecretPassword" \
-  --encryption "WPA" \
-  --output "out/qr-wifi.svg"
+dotnet run --project QrCodeGen\QrCodeGen.csproj -- --wifi --ssid "GuestNetwork" --password "MySecretPassword" --encryption "WPA"
 ```
 
 ### 6. PNG export with custom pixel size and clearance
 
 ```
-dotnet run --project QrCodeGen\QrCodeGen.csproj -- \
-  --url "https://example.com/" \
-  --logo "path/to/logo.svg" \
-  -f png \
-  -s 2048 \
-  -c 2 \
-  --output "out/qr-url.png"
+dotnet run --project QrCodeGen\QrCodeGen.csproj -- --url "https://example.com/" --logo "path/to/logo.svg" -f png -s 2048 -c 2
 ```
