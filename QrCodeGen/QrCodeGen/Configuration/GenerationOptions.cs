@@ -11,8 +11,14 @@ public sealed record GenerationOptions
     /// <summary>Output file format (SVG by default, or PNG).</summary>
     public OutputFormat OutputFormat { get; init; } = OutputFormat.Svg;
 
-    /// <summary>Target pixel width and height when OutputFormat is PNG.</summary>
-    public int PngSizePixels { get; init; } = 1024;
+    /// <summary>Width and height of a PNG image when SizePixels is null.</summary>
+    public const int DefaultPngSizePixels = 1024;
+
+    /// <summary>
+    /// Width and height in pixels: of the PNG image (DefaultPngSizePixels when null), or written
+    /// on the SVG root (none when null: the SVG then only has its viewBox and scales to its container).
+    /// </summary>
+    public int? SizePixels { get; init; }
 
     /// <summary>Optional path to the vector logo SVG file. When null or empty, no center cutout or logo is embedded.</summary>
     public string? LogoSvgPath { get; init; }

@@ -52,7 +52,9 @@ Run via `dotnet run --project QrCodeGen\QrCodeGen.csproj -- <arguments>`.
 
 - `-o, --output <path>`: Output file path (optional; defaults to `<type>-qr-code.svg` or .png).
 - `-f, --format <svg|png>`: Explicit output format (default: `svg`).
-- `-s, --png-size <int>`: Width and height in pixels when generating PNG (default: `1024`).
+- `-s, --size <int>`: Width and height in pixels, according to the output format:
+  - PNG: size of the image (default: `1024`).
+  - SVG: `width` and `height` written on the SVG root. Without it, the SVG only has its `viewBox` and scales to its container; set it when a tool reads the size of the file, such as the image processing of a static site generator.
 - `-l, --logo <path.svg>`: Optional vector logo SVG file path.
 - `-q, --quiet-zone <int>`: Quiet zone margin in modules (default: `4`).
 - `-r, --logo-ratio <double>`: Logo width ratio relative to QR matrix width when `--logo` is provided (default: `0.28`, max `0.35`).

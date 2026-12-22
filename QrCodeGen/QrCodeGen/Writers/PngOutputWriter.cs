@@ -18,7 +18,8 @@ public sealed class PngOutputWriter : IOutputWriter
         ArgumentNullException.ThrowIfNull(svgDocument);
         ArgumentNullException.ThrowIfNull(options);
 
-        if (options.PngSizePixels <= 0)
+        int size = options.SizePixels ?? GenerationOptions.DefaultPngSizePixels;
+        if (size <= 0)
             throw new ArgumentOutOfRangeException(nameof(options), "PNG size in pixels must be greater than zero.");
 
         string? directory = Path.GetDirectoryName(Path.GetFullPath(options.OutputPath));
@@ -36,10 +37,10 @@ public sealed class PngOutputWriter : IOutputWriter
         if (sourceWidth <= 0 || sourceHeight <= 0)
             throw new InvalidOperationException("Generated SVG has invalid bounds for PNG rendering.");
 
-        float scaleX = options.PngSizePixels / sourceWidth;
-        float scaleY = options.PngSizePixels / sourceHeight;
+        float scaleX = size / sourceWidth;
+        float scaleY = size / sourceHeight;
 
-        var imageInfo = new SKImageInfo(options.PngSizePixels, options.PngSizePixels, SKColorType.Rgba8888, SKAlphaType.Premul);
+        var imageInfo = new SKImageInfo(size, size, SKColorType.Rgba8888, SKAlphaType.Premul);
         using var surface = SKSurface.Create(imageInfo);
         SKCanvas canvas = surface.Canvas;
         canvas.Clear(SKColors.Transparent);

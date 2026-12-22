@@ -38,11 +38,16 @@ public sealed class SvgDocumentBuilder(
             string.IsNullOrWhiteSpace(options.BackgroundColor) ||
             options.BackgroundColor.Equals("none", StringComparison.OrdinalIgnoreCase);
 
+        // Without a size, the SVG scales to its container; with one, it gets an intrinsic size.
         var svgRoot = new XElement(SvgNs + "svg",
-            new XAttribute("xmlns", SvgNs.NamespaceName),
-            new XAttribute("viewBox", $"0 0 {totalSize} {totalSize}"),
-            new XAttribute("width", "100%"),
-            new XAttribute("height", "100%"));
+            new XAttribute("xmlns", SvgNs.NamespaceName));
+        if (options.SizePixels is int size)
+        {
+            svgRoot.Add(
+                new XAttribute("width", size),
+                new XAttribute("height", size));
+        }
+        svgRoot.Add(new XAttribute("viewBox", $"0 0 {totalSize} {totalSize}"));
 
         if (!isTransparentBackground)
         {

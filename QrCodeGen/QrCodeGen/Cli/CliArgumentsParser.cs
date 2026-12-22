@@ -45,7 +45,7 @@ public sealed class CliArgumentsParser
         string? logoPath = null;
         string? outputPath = null;
         OutputFormat? explicitOutputFormat = null;
-        int pngSizePixels = 1024;
+        int? sizePixels = null;
         int quietZoneModules = 4;
         double logoScaleRatio = 0.28;
         int logoClearanceModules = 1;
@@ -80,10 +80,11 @@ public sealed class CliArgumentsParser
                         throw new ArgumentException($"Invalid output format '{rawFormat}'. Expected 'svg' or 'png'.", nameof(args));
                     explicitOutputFormat = parsedFormat;
                     break;
-                case "--png-size" or "-s":
+                case "--size" or "-s":
                     string rawSize = reader.ReadValue();
-                    if (!int.TryParse(rawSize, CultureInfo.InvariantCulture, out pngSizePixels) || pngSizePixels <= 0)
+                    if (!int.TryParse(rawSize, CultureInfo.InvariantCulture, out int parsedSize) || parsedSize <= 0)
                         throw new ArgumentException($"Invalid positive integer '{rawSize}' for '{option}'.", nameof(args));
+                    sizePixels = parsedSize;
                     break;
                 case "--quiet-zone" or "-q":
                     string rawQuiet = reader.ReadValue();
@@ -124,7 +125,7 @@ public sealed class CliArgumentsParser
             Content = string.Empty,
             OutputPath = resolvedOutputPath,
             OutputFormat = resolvedFormat,
-            PngSizePixels = pngSizePixels,
+            SizePixels = sizePixels,
             LogoSvgPath = string.IsNullOrWhiteSpace(logoPath) ? null : logoPath,
             QuietZoneModules = quietZoneModules,
             LogoScaleRatio = logoScaleRatio,
@@ -249,7 +250,8 @@ public sealed class CliArgumentsParser
             Global options ([<options>]):
               -o, --output <path>            Output file path (optional; defaults to <type>-qr-code.svg or .png).
               -f, --format <svg|png>         Explicit output format (default: svg).
-              -s, --png-size <int>           Width/height in pixels when generating PNG (default: 1024).
+              -s, --size <int>               Width/height in pixels: of the PNG (default: 1024), or
+                                             written on the SVG (default: none, viewBox only).
               -l, --logo <path.svg>          Optional vector logo SVG path.
               -q, --quiet-zone <int>         Quiet zone in modules (default: 4).
               -r, --logo-ratio <double>      Logo width ratio (default: 0.28).
